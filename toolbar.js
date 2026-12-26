@@ -1,34 +1,46 @@
 const systemTheme = matchMedia("(prefers-color-scheme: dark)")
 const root = document.documentElement
-function setTheme(theme) {
-  root.dataset.theme = theme
+const schemes = ["system", "light", "dark"]
+const faces = ["sans", "serif", "mono"]
+const sizes = [87.5, 100, 112.5, 125, 137.5, 150, 175, 200]
+
+function resolvedTheme(preference) {
+  if (preference === "light" || preference === "dark") return preference
+  return systemTheme.matches ? "dark" : "light"
+}
+
+function setTheme(preference) {
+  const scheme = schemes.includes(preference) ? preference : "system"
+  root.dataset.theme = scheme === "system" ? "auto" : scheme
+  root.dataset.scheme = scheme
   const button = document.querySelector("#appearance")
   if (button) {
-    button.title = theme === "dark" ? "Use light mode" : "Use dark mode"
+    const next = scheme === "system" ? "light" : scheme === "light" ? "dark" : "system"
+    button.title = "Colour scheme · " + scheme + " · switch to " + next
     button.setAttribute("aria-label", button.title)
   }
 }
+
 let preference
 try { preference = localStorage.getItem("udos-theme") } catch {}
-if (!["light","dark"].includes(preference)) preference = null
-setTheme(preference || (systemTheme.matches ? "dark" : "light"))
+if (!schemes.includes(preference)) preference = "system"
+setTheme(preference)
 systemTheme.addEventListener("change", () => {
-  if (!preference) setTheme(systemTheme.matches ? "dark" : "light")
+  if (preference === "system") setTheme("system")
 })
 document.addEventListener("DOMContentLoaded", () => {
   const button = document.querySelector("#appearance")
-  setTheme(root.dataset.theme)
+  setTheme(preference)
+  if (!button) return
   button.hidden = false
   button.addEventListener("click", () => {
-    preference = root.dataset.theme === "dark" ? "light" : "dark"
+    preference = preference === "system" ? "light" : preference === "light" ? "dark" : "system"
     setTheme(preference)
     try { localStorage.setItem("udos-theme", preference) } catch {}
   })
 })
 
-const faces = ["sans", "serif", "mono"]
-const sizes = [87.5, 100, 112.5, 125, 137.5, 150, 175, 200]
-let face = "sans"
+let face = "serif"
 let size = 100
 try {
   const storedFace = localStorage.getItem("udos-reading-face")
@@ -38,7 +50,7 @@ try {
 } catch {}
 function applyReading() {
   root.dataset.reading = face
-  root.style.setProperty("--reading-size", size / 100 + "rem")
+  root.dataset.size = String(size)
 }
 applyReading()
 document.addEventListener("DOMContentLoaded", () => {
@@ -47,6 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const smaller = document.querySelector("#smaller")
   const larger = document.querySelector("#larger")
   const scale = document.querySelector("#scale")
+  if (!picker || !menu || !smaller || !larger || !scale) return
   function refresh() {
     applyReading()
     for (const option of menu.children) {
