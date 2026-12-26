@@ -739,10 +739,11 @@ main.usx-main--wide,
   );
   gap: var(--usx-page-gap);
   align-content: start;
-  align-items: start;
+  align-items: stretch;
+  justify-content: center;
   width: 100%;
   min-width: 0;
-  max-width: var(--usx-page-max-width);
+  max-width: min(100%, var(--usx-page-max-width));
   margin-inline: auto;
   padding: var(--usx-page-padding-block) var(--usx-page-padding-inline);
   box-sizing: border-box;
@@ -750,12 +751,17 @@ main.usx-main--wide,
 
 .usx-page--1col {
   --usx-page-cols: 1;
-  max-width: var(--usx-page-1col-max-width);
+  max-width: min(100%, var(--usx-page-1col-max-width));
+}
+
+.usx-page--2col {
+  --usx-page-cols: 2;
+  max-width: min(100%, var(--usx-page-max-width));
 }
 
 .usx-page--6col {
   --usx-page-cols: 6;
-  max-width: var(--usx-page-6col-max-width);
+  max-width: min(100%, var(--usx-page-6col-max-width));
 }
 
 .usx-page > * {
@@ -763,8 +769,21 @@ main.usx-main--wide,
   min-inline-size: min(100%, var(--usx-page-card-min-width));
 }
 
+/* Wide laptop / desktop / smart TV: six tracks share the frame.
+   A 280px floor cannot fit six columns at a 1440px laptop width,
+   and the written page rule keeps 6 columns on those wide sizes. */
+@media (aspect-ratio > 4 / 3) {
+  .usx-page--6col {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .usx-page--6col > * {
+    min-inline-size: 0;
+  }
+}
+
 .usx-page__span-full {
   grid-column: 1 / -1;
+  min-inline-size: 0;
 }
 
 main:has(> .usx-page),
@@ -772,10 +791,22 @@ main:has(> .tools) {
   padding: 0;
 }
 
+/* 4:3 and taller: one page, 1 to 3 columns by width. */
 @media (max-aspect-ratio: 4 / 3) {
   .usx-page--6col {
     --usx-page-cols: 3;
-    max-width: var(--usx-page-max-width);
+    max-width: min(100%, var(--usx-page-max-width));
+  }
+}
+@media (max-aspect-ratio: 4 / 3) and (max-width: 936px) {
+  .usx-page--6col {
+    --usx-page-cols: 2;
+  }
+}
+@media (max-aspect-ratio: 4 / 3) and (max-width: 632px) {
+  .usx-page--2col,
+  .usx-page--6col {
+    --usx-page-cols: 1;
   }
 }
 
@@ -1971,24 +2002,18 @@ pre { overflow: auto; }
 .tools {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--usx-spacing-xs);
   width: 100%;
-  max-width: var(--usx-page-max-width);
-  margin-inline: auto;
-  padding: 0 var(--usx-page-padding-inline) var(--usx-spacing-md);
+  max-width: none;
+  margin-inline: 0;
+  padding: var(--usx-spacing-sm) var(--usx-page-padding-inline);
   border-bottom: var(--usx-border-width) solid var(--usx-color-border);
+  background: var(--usx-color-surface);
   position: relative;
   z-index: var(--usx-z-index-dropdown);
   font-family: var(--usx-font-family-ui);
-}
-.usx-page--6col ~ .tools,
-main:has(.usx-page--6col) > .tools {
-  max-width: var(--usx-page-6col-max-width);
-}
-@media (max-aspect-ratio: 4 / 3) {
-  main:has(.usx-page--6col) > .tools {
-    max-width: var(--usx-page-max-width);
-  }
+  box-sizing: border-box;
 }
 .tools .usx-btn,
 .tools a.usx-btn,
@@ -2067,7 +2092,7 @@ html[data-theme="light"] .tools .light_mode { display: none; }
 
 .catalogue-lead {
   width: 100%;
-  max-width: var(--usx-page-6col-max-width);
+  max-width: min(100%, var(--usx-page-max-width));
   margin-inline: auto;
   padding: var(--usx-spacing-md) var(--usx-page-padding-inline) 0;
   box-sizing: border-box;
@@ -2075,8 +2100,10 @@ html[data-theme="light"] .tools .light_mode { display: none; }
   font-size: var(--usx-font-size-base);
   color: var(--usx-color-on-surface);
 }
-@media (max-aspect-ratio: 4 / 3) {
-  .catalogue-lead { max-width: var(--usx-page-max-width); }
+@media (aspect-ratio > 4 / 3) {
+  main:has(.usx-page--6col) .catalogue-lead {
+    max-width: min(100%, var(--usx-page-6col-max-width));
+  }
 }
 .catalogue-lead h1 {
   margin: 0 0 var(--usx-spacing-sm);
@@ -2164,8 +2191,10 @@ html[data-theme="light"] .tools .light_mode { display: none; }
 nav.tools #appearance { margin-left: auto; }
 .tools.reader-footer {
   justify-content: center;
-  margin: var(--usx-spacing-xl) auto 0;
+  width: 100%;
+  max-width: none;
+  margin: var(--usx-spacing-xl) 0 0;
   border: 0;
   border-top: var(--usx-border-width) solid var(--usx-color-border);
-  padding: var(--usx-spacing-md) var(--usx-page-padding-inline) 0;
+  padding: var(--usx-spacing-md) var(--usx-page-padding-inline) var(--usx-page-padding-block);
 }
